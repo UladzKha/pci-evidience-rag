@@ -1,0 +1,297 @@
+{
+  "pairs": [
+    {
+      "sub_claim_id": "SAQA-01-policy-exists",
+      "question_id": "SAQA-01",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "SEC-POL-001"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-01-documented",
+      "question_id": "SAQA-01",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "SEC-POL-001"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-01-reviewed-annually",
+      "question_id": "SAQA-01",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "SEC-POL-001",
+          "GOV-2026-004"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-01-owner-assigned",
+      "question_id": "SAQA-01",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "SEC-POL-001"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-02-no-cardholder-data-storage",
+      "question_id": "SAQA-02",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "VEND-AOC-014",
+          "REDIRECT-VERIFY-2026",
+          "HOSTING-AGREEMENT-2025"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-03-outsourced-payment-page",
+      "question_id": "SAQA-03",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "VEND-AOC-014",
+          "REDIRECT-VERIFY-2026"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-04-quarterly-external-scans",
+      "question_id": "SAQA-04",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "SCAN-2025-Q3-011"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-05-annual-pentest",
+      "question_id": "SAQA-05",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "PENTEST-2025-018",
+          "CHG-2025-441"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-06-tpsp-pci-compliant",
+      "question_id": "SAQA-06",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "VEND-AOC-014",
+          "TPSP-MGMT-007"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-06-tpsp-monitored",
+      "question_id": "SAQA-06",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "TPSP-MGMT-007"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-07-unique-ids",
+      "question_id": "SAQA-07",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "ACCESS-POL-009"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-07-least-privilege",
+      "question_id": "SAQA-07",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "ACCESS-POL-009"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-07-periodic-access-review",
+      "question_id": "SAQA-07",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "ACCESS-POL-009"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-08-security-awareness-training",
+      "question_id": "SAQA-08",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "TRAIN-2026-002"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-09-incident-response-plan",
+      "question_id": "SAQA-09",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "INCIDENT-PLAN-005"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-10-device-inventory",
+      "question_id": "SAQA-10",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "DEVICE-INV-2026"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-11-mfa-admin-access",
+      "question_id": "SAQA-11",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "PW-POL-2025"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-11-password-requirements",
+      "question_id": "SAQA-11",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "PW-POL-2025"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    },
+    {
+      "sub_claim_id": "SAQA-12-log-retention",
+      "question_id": "SAQA-12",
+      "grounded_condition": {
+        "exclude_doc_ids": []
+      },
+      "ungrounded_condition": {
+        "exclude_doc_ids": [
+          "LOG-RETENTION-2026"
+        ]
+      },
+      "label_grounded": "GROUNDED",
+      "label_ungrounded": "UNGROUNDED"
+    }
+  ],
+  "no_evidence_subclaims_excluded_from_ablation": [
+    "SAQA-13-malware-protection-deployed",
+    "SAQA-13-malware-updates-current",
+    "SAQA-14-media-disposal-procedure-current",
+    "SAQA-14-media-disposal-evidence",
+    "SAQA-15-tls-enforced",
+    "SAQA-15-certificate-current",
+    "SAQA-16-network-segmentation-documented",
+    "SAQA-17-default-credentials-changed",
+    "SAQA-18-stored-data-protected",
+    "SAQA-19-pan-transmission-protected",
+    "SAQA-20-need-to-know-access",
+    "SAQA-21-physical-access-restricted",
+    "SAQA-22-secure-configuration-standard",
+    "SAQA-23-patch-management-process",
+    "SAQA-24-remote-access-restricted",
+    "SAQA-25-risk-assessment-process",
+    "SAQA-26-script-inventory-maintained",
+    "SAQA-26-script-authorization-confirmed",
+    "SAQA-27-tamper-detection-mechanism"
+  ]
+}

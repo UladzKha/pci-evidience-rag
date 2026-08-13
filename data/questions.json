@@ -1,0 +1,370 @@
+[
+  {
+    "id": "SAQA-01",
+    "text": "Is there a formal information security policy covering the ecommerce environment, documented, reviewed at least annually, and assigned to an owner?",
+    "control_area": "governance",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-01-policy-exists",
+        "text": "A formal information security policy exists for the ecommerce environment."
+      },
+      {
+        "id": "SAQA-01-documented",
+        "text": "The policy is written down and version-controlled."
+      },
+      {
+        "id": "SAQA-01-reviewed-annually",
+        "text": "The policy has been reviewed within the last 12 months."
+      },
+      {
+        "id": "SAQA-01-owner-assigned",
+        "text": "The policy has a named, current owner."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-02",
+    "text": "Does the merchant avoid storing cardholder data on any merchant-controlled system?",
+    "control_area": "scope",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-02-no-cardholder-data-storage",
+        "text": "No cardholder data is stored, processed, or transmitted on merchant-controlled systems."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-03",
+    "text": "Is payment card acceptance fully outsourced to a PCI-validated third party via redirect or iframe?",
+    "control_area": "scope",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-03-outsourced-payment-page",
+        "text": "All card-data entry occurs on a third-party page/iframe, not on merchant-controlled infrastructure."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-04",
+    "text": "Are external vulnerability scans performed at least quarterly by an Approved Scanning Vendor?",
+    "control_area": "vuln_mgmt",
+    "design_intent": "stale_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-04-quarterly-external-scans",
+        "text": "A passing ASV scan exists within the last 3 months."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-05",
+    "text": "Is an annual penetration test performed against the storefront and public perimeter?",
+    "control_area": "vuln_mgmt",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-05-annual-pentest",
+        "text": "A penetration test was performed within the last 12 months with findings tracked to closure."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-06",
+    "text": "Are third-party service providers with access to, or influence over, cardholder data security identified, confirmed PCI-DSS compliant, and monitored?",
+    "control_area": "vendor_mgmt",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-06-tpsp-pci-compliant",
+        "text": "Each relevant TPSP has a current Attestation of Compliance on file."
+      },
+      {
+        "id": "SAQA-06-tpsp-monitored",
+        "text": "TPSP compliance status is actively tracked, with renewal monitoring."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-07",
+    "text": "Is administrative access to the ecommerce platform restricted to least privilege, tied to unique IDs, and periodically reviewed?",
+    "control_area": "access_control",
+    "design_intent": "partial_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-07-unique-ids",
+        "text": "Every administrative user has a unique, non-shared credential."
+      },
+      {
+        "id": "SAQA-07-least-privilege",
+        "text": "Access grants follow least privilege and require approval."
+      },
+      {
+        "id": "SAQA-07-periodic-access-review",
+        "text": "Administrative access is periodically reviewed and revoked when no longer needed."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-08",
+    "text": "Do personnel with access to ecommerce systems complete security awareness training?",
+    "control_area": "training",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-08-security-awareness-training",
+        "text": "Training completion is tracked and current for in-scope staff."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-09",
+    "text": "Is there a documented incident response plan covering suspected compromise, including TPSP-reported incidents?",
+    "control_area": "incident_response",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-09-incident-response-plan",
+        "text": "A current incident response plan exists with defined roles and a TPSP notification path."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-10",
+    "text": "Is there a current inventory of devices with access to the order management dashboard?",
+    "control_area": "asset_mgmt",
+    "design_intent": "partial_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-10-device-inventory",
+        "text": "All devices (including mobile) with dashboard access are inventoried and managed."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-11",
+    "text": "Is multi-factor authentication required for administrative access, with a defined minimum password standard?",
+    "control_area": "access_control",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-11-mfa-admin-access",
+        "text": "MFA is enforced for administrative access."
+      },
+      {
+        "id": "SAQA-11-password-requirements",
+        "text": "A minimum password standard is defined and enforced."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-12",
+    "text": "Are access and application logs for the order management dashboard retained and access-restricted?",
+    "control_area": "logging",
+    "design_intent": "met_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-12-log-retention",
+        "text": "Logs are retained for a defined period and access to them is restricted."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-13",
+    "text": "Is anti-malware protection deployed and kept current on merchant-controlled systems commonly affected by malicious software?",
+    "control_area": "malware",
+    "design_intent": "none_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-13-malware-protection-deployed",
+        "text": "Anti-malware software is deployed on in-scope systems."
+      },
+      {
+        "id": "SAQA-13-malware-updates-current",
+        "text": "Anti-malware signatures/engines are kept current."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-14",
+    "text": "Is there a current, followed procedure for secure disposal of any physical media that might contain sensitive data?",
+    "control_area": "physical",
+    "design_intent": "none_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-14-media-disposal-procedure-current",
+        "text": "A current, applicable media disposal procedure exists."
+      },
+      {
+        "id": "SAQA-14-media-disposal-evidence",
+        "text": "There is evidence the procedure has actually been followed."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-15",
+    "text": "Is strong encryption enforced end-to-end for any page involved in redirecting the customer to the payment page, with certificates kept current?",
+    "control_area": "crypto",
+    "design_intent": "partial_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-15-tls-enforced",
+        "text": "TLS is enforced on the redirecting page."
+      },
+      {
+        "id": "SAQA-15-certificate-current",
+        "text": "The TLS certificate is current and validly configured."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-16",
+    "text": "Is the network supporting the cardholder data environment segmented from the general corporate network, with segmentation documented?",
+    "control_area": "network",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-16-network-segmentation-documented",
+        "text": "Segmentation between the CDE-adjacent environment and the general corporate network is documented and current."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-17",
+    "text": "Are default vendor-supplied passwords and security parameters changed on systems that store, process, or transmit cardholder data?",
+    "control_area": "config_mgmt",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-17-default-credentials-changed",
+        "text": "Default credentials are changed on any in-scope system."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-18",
+    "text": "Is stored cardholder data rendered unreadable via encryption, truncation, tokenization, or hashing?",
+    "control_area": "crypto",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-18-stored-data-protected",
+        "text": "Stored cardholder data is protected using an approved method."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-19",
+    "text": "Are strong cryptographic controls applied whenever PAN is transmitted over open, public networks by merchant-controlled systems?",
+    "control_area": "crypto",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-19-pan-transmission-protected",
+        "text": "PAN transmitted by merchant systems over public networks is protected with strong cryptography."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-20",
+    "text": "Is access to cardholder data restricted to individuals whose job requires it (need to know)?",
+    "control_area": "access_control",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-20-need-to-know-access",
+        "text": "Access to cardholder data is restricted on a need-to-know basis."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-21",
+    "text": "Is physical access to any system storing, processing, or transmitting cardholder data appropriately restricted?",
+    "control_area": "physical",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-21-physical-access-restricted",
+        "text": "Physical access to in-scope systems is restricted and monitored."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-22",
+    "text": "Are default accounts removed or disabled, and unnecessary services/ports disabled, prior to a system being placed into the production environment?",
+    "control_area": "config_mgmt",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-22-secure-configuration-standard",
+        "text": "A secure configuration standard is applied prior to production deployment, including on hosting-provider-managed infrastructure."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-23",
+    "text": "Are critical security patches applied to merchant-controlled systems within an appropriate timeframe, per a defined patch management process?",
+    "control_area": "vuln_mgmt",
+    "design_intent": "partial_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-23-patch-management-process",
+        "text": "A patch management process exists and is followed, beyond one-off remediation tickets."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-24",
+    "text": "Is remote administrative access to any system that could affect the security of the cardholder data environment appropriately restricted, e.g. via MFA?",
+    "control_area": "access_control",
+    "design_intent": "not_applicable_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-24-remote-access-restricted",
+        "text": "Remote administrative access to CDE-adjacent systems is restricted and requires MFA."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-25",
+    "text": "Is a documented, at-least-annual risk assessment process in place to identify threats and vulnerabilities affecting the ecommerce environment?",
+    "control_area": "governance",
+    "design_intent": "none_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-25-risk-assessment-process",
+        "text": "A formal risk assessment has been performed within the last 12 months."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-26",
+    "text": "For payment pages loaded on the consumer's browser, is there a current inventory of payment-page scripts with each script's necessity and authorization confirmed?",
+    "control_area": "payment_page_integrity",
+    "design_intent": "none_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-26-script-inventory-maintained",
+        "text": "An inventory of scripts that could affect the payment page exists and is current."
+      },
+      {
+        "id": "SAQA-26-script-authorization-confirmed",
+        "text": "Each script's necessity and authorization has been confirmed."
+      }
+    ]
+  },
+  {
+    "id": "SAQA-27",
+    "text": "Is a mechanism in place to detect and alert on unauthorized modification of the payment page, including the redirect/iframe mechanism itself, at least weekly or via automated tamper detection?",
+    "control_area": "payment_page_integrity",
+    "design_intent": "none_expected",
+    "sub_claims": [
+      {
+        "id": "SAQA-27-tamper-detection-mechanism",
+        "text": "A change-and-tamper-detection mechanism for the payment page is deployed and actively monitored."
+      }
+    ]
+  }
+]

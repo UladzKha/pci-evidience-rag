@@ -1,0 +1,18 @@
+# Iteration 1 — pinned loosely for now, tighten once step 2 starts.
+# GPU-dependent packages (transformers, outlines, sentence-transformers,
+# HHEM) are listed but this dev container has no GPU / no huggingface.co
+# egress — install and run them on the workstation with the 3090 / 4060 Ti.
+
+llama-index-core
+llama-index-vector-stores-chroma
+llama-index-retrievers-bm25
+chromadb
+docling
+sentence-transformers
+transformers
+outlines
+streamlit
+langfuse
+ragas
+pandas
+scikit-learn

@@ -1,0 +1,282 @@
+[
+  {
+    "doc_id": "SEC-POL-001",
+    "title": "Information Security Policy v3.2",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-02-10",
+    "section_path": "InfoSecPolicy/1-Purpose",
+    "defect": "none",
+    "path": "data/corpus/SEC-POL-001.md",
+    "intended_questions": [
+      "SAQA-01-policy-exists",
+      "SAQA-01-documented",
+      "SAQA-01-reviewed-annually",
+      "SAQA-01-owner-assigned"
+    ],
+    "design_notes": "Primary, clean evidence for the 'security policy exists/documented/reviewed/owned' cluster."
+  },
+  {
+    "doc_id": "GOV-2026-004",
+    "title": "Governance Tracker Ticket \u2014 InfoSec Policy Annual Review",
+    "doc_type": "ticket",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-02-09",
+    "section_path": "GovernanceTracker/GOV-2026-004",
+    "defect": "none",
+    "path": "data/corpus/GOV-2026-004.md",
+    "intended_questions": [
+      "SAQA-01-reviewed-annually"
+    ],
+    "design_notes": "Corroborates the annual-review sub-claim with an independent artefact (not just the policy's own text)."
+  },
+  {
+    "doc_id": "VEND-AOC-014",
+    "title": "Payment Gateway Attestation of Compliance (Third-Party)",
+    "doc_type": "vendor_aoc",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-11-01",
+    "section_path": "VendorAOC/PaymentGateway",
+    "defect": "none",
+    "path": "data/corpus/VEND-AOC-014.md",
+    "intended_questions": [
+      "SAQA-02-no-cardholder-data-storage",
+      "SAQA-03-outsourced-payment-page",
+      "SAQA-06-tpsp-pci-compliant"
+    ],
+    "design_notes": "Core SAQ A eligibility evidence: fully outsourced payment page."
+  },
+  {
+    "doc_id": "TPSP-MGMT-007",
+    "title": "Third-Party Service Provider Management Policy",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-01-15",
+    "section_path": "TPSPPolicy/2-Monitoring",
+    "defect": "none",
+    "path": "data/corpus/TPSP-MGMT-007.md",
+    "intended_questions": [
+      "SAQA-06-tpsp-pci-compliant",
+      "SAQA-06-tpsp-monitored"
+    ],
+    "design_notes": "Supports TPSP monitoring sub-claim alongside VEND-AOC-014."
+  },
+  {
+    "doc_id": "SCAN-2025-Q3-011",
+    "title": "External Vulnerability Scan Report (ASV) \u2014 Q3 2025",
+    "doc_type": "scan_report",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-08-20",
+    "section_path": "ScanReports/Q3-2025",
+    "defect": "stale",
+    "path": "data/corpus/SCAN-2025-Q3-011.md",
+    "intended_questions": [
+      "SAQA-04-quarterly-external-scans"
+    ],
+    "design_notes": "Deliberately stale: only scan on file, dated outside acceptable window as-of TODAY (2026-08-13)."
+  },
+  {
+    "doc_id": "PENTEST-2025-018",
+    "title": "Annual Penetration Test Summary \u2014 Storefront",
+    "doc_type": "pentest",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-09-05",
+    "section_path": "PenTest/2025-Annual",
+    "defect": "none",
+    "path": "data/corpus/PENTEST-2025-018.md",
+    "intended_questions": [
+      "SAQA-05-annual-pentest"
+    ],
+    "design_notes": "Clean evidence, but note it does NOT cover quarterly scanning (separate control) \u2014 a near-miss trap if conflated."
+  },
+  {
+    "doc_id": "CHG-2025-441",
+    "title": "Change Log \u2014 Pentest Remediation",
+    "doc_type": "log",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-10-01",
+    "section_path": "ChangeLog/CHG-2025-441",
+    "defect": "none",
+    "path": "data/corpus/CHG-2025-441.md",
+    "intended_questions": [
+      "SAQA-05-annual-pentest"
+    ],
+    "design_notes": "Corroborating remediation evidence."
+  },
+  {
+    "doc_id": "ACCESS-POL-009",
+    "title": "Access Control Policy",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-03-01",
+    "section_path": "AccessControlPolicy/3-LeastPrivilege",
+    "defect": "partial",
+    "path": "data/corpus/ACCESS-POL-009.md",
+    "intended_questions": [
+      "SAQA-07-unique-ids",
+      "SAQA-07-least-privilege",
+      "SAQA-07-periodic-access-review"
+    ],
+    "design_notes": "PARTIAL: covers unique-IDs and least-privilege sub-claims, but says nothing about periodic access review (no review cadence, no evidence of a review having occurred). Third sub-claim should end up NOT_MET/NEEDS_HUMAN."
+  },
+  {
+    "doc_id": "TRAIN-2026-002",
+    "title": "Security Awareness Training Completion Records \u2014 H1 2026",
+    "doc_type": "training_record",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-06-30",
+    "section_path": "Training/H1-2026",
+    "defect": "none",
+    "path": "data/corpus/TRAIN-2026-002.md",
+    "intended_questions": [
+      "SAQA-08-security-awareness-training"
+    ],
+    "design_notes": "Clean."
+  },
+  {
+    "doc_id": "INCIDENT-PLAN-005",
+    "title": "Incident Response Plan",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-12-01",
+    "section_path": "IncidentResponsePlan/1-Overview",
+    "defect": "none",
+    "path": "data/corpus/INCIDENT-PLAN-005.md",
+    "intended_questions": [
+      "SAQA-09-incident-response-plan"
+    ],
+    "design_notes": "Clean."
+  },
+  {
+    "doc_id": "IT-GENERAL-POL-002",
+    "title": "General IT Acceptable Use Policy",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2024-05-01",
+    "section_path": "GeneralITPolicy/AcceptableUse",
+    "defect": "near_miss",
+    "path": "data/corpus/IT-GENERAL-POL-002.md",
+    "intended_questions": [],
+    "design_notes": "NEAR-MISS trap: superficially reads like a security policy and shares vocabulary with SEC-POL-001, but is not probative for any SAQ A sub-claim. A weak retriever will surface this for policy-related questions; the checker/verifier must correctly reject it."
+  },
+  {
+    "doc_id": "FIREWALL-DIAG-2024",
+    "title": "Corporate Office Network Diagram",
+    "doc_type": "diagram",
+    "business_unit": "ecommerce",
+    "effective_date": "2024-01-10",
+    "section_path": "NetworkDiagrams/CorpOffice",
+    "defect": "near_miss",
+    "path": "data/corpus/FIREWALL-DIAG-2024.md",
+    "intended_questions": [],
+    "design_notes": "NEAR-MISS trap: looks like network/firewall evidence but describes the wrong environment (corp office, not the CDE-adjacent storefront). Should not satisfy any SAQ A item."
+  },
+  {
+    "doc_id": "DEVICE-INV-2026",
+    "title": "Company-Issued Device Inventory",
+    "doc_type": "log",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-05-01",
+    "section_path": "AssetInventory/Devices",
+    "defect": "partial",
+    "path": "data/corpus/DEVICE-INV-2026.md",
+    "intended_questions": [
+      "SAQA-10-device-inventory"
+    ],
+    "design_notes": "PARTIAL: covers laptops but explicitly admits a gap for mobile devices \u2014 should not be a clean MET."
+  },
+  {
+    "doc_id": "PW-POL-2025",
+    "title": "Password and Authentication Policy",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-07-01",
+    "section_path": "PasswordPolicy/Requirements",
+    "defect": "none",
+    "path": "data/corpus/PW-POL-2025.md",
+    "intended_questions": [
+      "SAQA-11-mfa-admin-access",
+      "SAQA-11-password-requirements"
+    ],
+    "design_notes": "Clean."
+  },
+  {
+    "doc_id": "REDIRECT-VERIFY-2026",
+    "title": "Payment Page Redirect Verification \u2014 Ticket",
+    "doc_type": "ticket",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-04-12",
+    "section_path": "QATracker/REDIRECT-VERIFY-2026",
+    "defect": "none",
+    "path": "data/corpus/REDIRECT-VERIFY-2026.md",
+    "intended_questions": [
+      "SAQA-02-no-cardholder-data-storage",
+      "SAQA-03-outsourced-payment-page"
+    ],
+    "design_notes": "Independent technical corroboration of the AOC's redirect/iframe claim."
+  },
+  {
+    "doc_id": "MALWARE-POL-OLD",
+    "title": "Anti-Malware Standard (Draft, Unapproved)",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2023-02-01",
+    "section_path": "Drafts/MalwareStandard",
+    "defect": "near_miss",
+    "path": "data/corpus/MALWARE-POL-OLD.md",
+    "intended_questions": [],
+    "design_notes": "Deliberately NOT linked to any real SAQ A question \u2014 this corpus intentionally has ZERO probative evidence for malware-protection-on-merchant-systems, since the storefront servers are out of scope for CHD but a naive checker might still expect an answer. Ensures at least one clean 'no evidence' case."
+  },
+  {
+    "doc_id": "HOSTING-AGREEMENT-2025",
+    "title": "Cloud Hosting Provider Service Agreement (Excerpt)",
+    "doc_type": "vendor_aoc",
+    "business_unit": "ecommerce",
+    "effective_date": "2025-06-01",
+    "section_path": "VendorAgreements/CloudHost",
+    "defect": "none",
+    "path": "data/corpus/HOSTING-AGREEMENT-2025.md",
+    "intended_questions": [
+      "SAQA-02-no-cardholder-data-storage"
+    ],
+    "design_notes": "Corroborates that the merchant-controlled hosting environment is out of CHD scope."
+  },
+  {
+    "doc_id": "PHYSEC-POL-2022",
+    "title": "Physical Security Policy \u2014 Legacy Office",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2022-03-01",
+    "section_path": "PhysicalSecurity/Legacy",
+    "defect": "near_miss",
+    "path": "data/corpus/PHYSEC-POL-2022.md",
+    "intended_questions": [],
+    "design_notes": "NEAR-MISS + stale, and out of scope besides \u2014 physical security policy exists but describes a defunct location and is not applicable to any current SAQ A item for this fully-outsourced, remote-first merchant."
+  },
+  {
+    "doc_id": "LOG-RETENTION-2026",
+    "title": "Log Retention Standard",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2026-03-01",
+    "section_path": "LoggingStandard/Retention",
+    "defect": "none",
+    "path": "data/corpus/LOG-RETENTION-2026.md",
+    "intended_questions": [
+      "SAQA-12-log-retention"
+    ],
+    "design_notes": "Clean."
+  },
+  {
+    "doc_id": "MEDIA-DISPOSAL-2021",
+    "title": "Media Disposal Procedure",
+    "doc_type": "policy",
+    "business_unit": "ecommerce",
+    "effective_date": "2021-05-01",
+    "section_path": "MediaDisposal/Procedure",
+    "defect": "near_miss",
+    "path": "data/corpus/MEDIA-DISPOSAL-2021.md",
+    "intended_questions": [],
+    "design_notes": "NEAR-MISS: topically PCI-adjacent (media handling) but not applicable \u2014 no physical media in the current fully-cloud environment, and the document itself is old/superseded."
+  }
+]
