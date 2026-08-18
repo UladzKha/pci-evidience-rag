@@ -21,8 +21,15 @@ Both are wired correctly per their documented APIs (checked against the
 installed llama-index-core==0.14.23 signatures) but need to be smoke-
 tested on Ulad's machine, where both are reachable.
 
-build_retriever()'s returned object exposes .retrieve(query_bundle) like
-any llama-index retriever. retrieve_for_subclaim() adapts that to the
+RetrievalStack holds only what is expensive to build and safe to share:
+the vector index (embeddings + Chroma), the BM25 index over the nodes,
+and the reranker model. The per-query objects — the dense retriever and
+the QueryFusionRetriever wrapping it — are built inside
+retrieve_for_subclaim(), because that is where the metadata filters are
+known and where keeping them off shared state matters (see that
+function's thread-safety note).
+
+retrieve_for_subclaim() adapts the fused+reranked result to the
 (chunk_ids, scores) tuple shape stubs.retrieve_for_subclaim() returns, so
 it is a drop-in replacement in workflow.py — swap the import, nothing
 else in the graph changes.
@@ -57,9 +64,16 @@ RERANK_TOP_N = 3  # final candidates handed to the Compliance Checker
 class RetrievalStack:
     """Everything needed to answer retrieve_for_subclaim() calls, built once
     per process (embedding/reranker model load + Chroma connection are not
-    cheap — do not rebuild per sub-claim)."""
+    cheap — do not rebuild per sub-claim).
 
-    fusion_retriever: QueryFusionRetriever
+    Deliberately holds indexes and models only, no assembled retriever:
+    everything here is read-only under concurrent retrieval, so there is
+    no shared mutable state for sub-claims to race on. The dense
+    retriever and the fusion retriever are per-call objects built in
+    retrieve_for_subclaim()."""
+
+    vector_index: VectorStoreIndex
+    bm25_retriever: BM25Retriever
     reranker: SentenceTransformerRerank
 
 
@@ -69,7 +83,11 @@ def build_retrieval_stack(
     chroma_collection_name: str = "pci_evidence",
 ) -> RetrievalStack:
     """Build the hybrid retrieval stack from already-chunked nodes
-    (see ingestion.load_corpus_nodes). Call once at process start."""
+    (see ingestion.load_corpus_nodes). Call once at process start.
+
+    Builds indexes and models only. The dense retriever and the fusion
+    retriever are NOT assembled here — they depend on the per-sub-claim
+    metadata filters and are built per call in retrieve_for_subclaim()."""
     embed_model = OllamaEmbedding(model_name=EMBED_MODEL_NAME, base_url=EMBED_BASE_URL)
 
     chroma_client = chromadb.PersistentClient(path=chroma_persist_dir)
@@ -79,19 +97,15 @@ def build_retrieval_stack(
     vector_index = VectorStoreIndex(
         nodes=nodes, vector_store=vector_store, embed_model=embed_model
     )
-    dense_retriever = vector_index.as_retriever(similarity_top_k=FUSION_TOP_K)
     bm25_retriever = BM25Retriever.from_defaults(nodes=nodes, similarity_top_k=FUSION_TOP_K)
 
-    fusion_retriever = QueryFusionRetriever(
-        retrievers=[dense_retriever, bm25_retriever],
-        mode=FUSION_MODES.RECIPROCAL_RANK,
-        similarity_top_k=FUSION_TOP_K,
-        num_queries=1,  # no LLM query rewriting/expansion — keep retrieval deterministic (§3)
-        use_async=False,
-    )
     reranker = SentenceTransformerRerank(top_n=RERANK_TOP_N, model=RERANKER_MODEL_NAME)
 
-    return RetrievalStack(fusion_retriever=fusion_retriever, reranker=reranker)
+    return RetrievalStack(
+        vector_index=vector_index,
+        bm25_retriever=bm25_retriever,
+        reranker=reranker,
+    )
 
 
 def retrieve_for_subclaim(
@@ -101,41 +115,43 @@ def retrieve_for_subclaim(
     (chunk_ids, scores) return shape, so workflow.py's `retrieve` step
     needs only an import swap, not a rewrite.
 
-    Note the signature difference: this version needs `stack` (the models
-    are process-level state, not free to rebuild per call) — workflow.py's
-    retrieve step should be adjusted to close over a module-level stack
-    built once in ingest_and_decompose (or before workflow construction),
-    rather than passing it as an event field.
+    Thread-safety note: the business_unit filter is passed per call, via
+    `as_retriever(filters=...)` on a dense retriever created inside this
+    function. Nothing on the shared RetrievalStack is mutated, so the
+    concurrent sub-claims of `retrieve` (num_workers=4) cannot observe
+    each other's filters.
 
-    Thread-safety note: the business_unit filter is passed per-call as a
-    query_bundle kwarg / retriever call param, NOT set as mutable state on
-    stack.fusion_retriever (e.g. `retrievers[0].filters = ...`). The
-    `retrieve` workflow step runs with num_workers=4 — several sub-claims
-    of the same question, or of different questions, can be in-flight
-    concurrently against the same shared RetrievalStack. Mutating a
-    filters attribute on a shared retriever object is a race as soon as
-    two sub-claims with different business_unit values (or different
-    filters generally, once doc_type/date-window filters are added) are
-    retrieved concurrently — silently wrong results, not a crash, so it
-    would be very easy to miss in testing with a single business unit.
+    Filter-coverage caveat: those filters reach the dense retriever ONLY.
+    BM25Retriever does not filter on metadata, so it feeds RRF with
+    candidates drawn from the whole corpus. Invisible in iteration 1 —
+    one business_unit, no other filters — but as soon as
+    doc_type/date-window filters or a second business_unit appear, the
+    BM25 half of the fusion will smuggle filtered-out chunks past the
+    filter. Fixing it needs the nodes filtered on the way into BM25 (a
+    separate BM25 index per filter set) or post-filtering of the fused
+    result. Open tech debt.
+
+    The per-call objects (dense retriever + QueryFusionRetriever) are
+    thin wiring over the shared index and models; the expensive parts —
+    embeddings, Chroma connection, BM25 index, reranker weights — stay
+    on the stack and are built once.
     """
     business_unit_filter = MetadataFilters(
         filters=[ExactMatchFilter(key="business_unit", value=business_unit)]
     )
-    dense_retriever = stack.fusion_retriever.retrievers[0]
-    original_filters = dense_retriever.filters
-    try:
-        # Still not perfectly race-free under true concurrency (see note
-        # above) — this narrows the mutation to the smallest possible
-        # window instead of holding it for the whole retrieve+rerank call,
-        # but the real fix is passing filters through per-call rather than
-        # via retriever state. Flagged as tech debt, not resolved here.
-        dense_retriever.filters = business_unit_filter
-        query_bundle = QueryBundle(query_str=sub_claim.text)
-        fused_nodes = stack.fusion_retriever.retrieve(query_bundle)
-    finally:
-        dense_retriever.filters = original_filters
+    dense_retriever = stack.vector_index.as_retriever(
+        similarity_top_k=FUSION_TOP_K, filters=business_unit_filter
+    )
+    fusion_retriever = QueryFusionRetriever(
+        retrievers=[dense_retriever, stack.bm25_retriever],
+        mode=FUSION_MODES.RECIPROCAL_RANK,
+        similarity_top_k=FUSION_TOP_K,
+        num_queries=1,  # no LLM query rewriting/expansion — keep retrieval deterministic (§3)
+        use_async=False,
+    )
 
+    query_bundle = QueryBundle(query_str=sub_claim.text)
+    fused_nodes = fusion_retriever.retrieve(query_bundle)
     reranked_nodes = stack.reranker.postprocess_nodes(fused_nodes, query_bundle)
 
     chunk_ids = [n.node.metadata["chunk_id"] for n in reranked_nodes]
