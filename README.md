@@ -1,87 +1,109 @@
-# PCI Evidence RAG
+# pci-evidence-rag
 
-Local multi-agent system that drafts SAQ A answers from evidence documents
-and tells the reviewer which answers can be trusted. Full design brief:
-`IDEA.md` (project root, read before touching anything here) — it is the
-source of truth for every decision below; this README just tracks status.
+A local, multi-agent RAG system that drafts answers to a PCI DSS SAQ A
+questionnaire from a corpus of evidence documents — and tells the human
+reviewer which of its answers can be trusted.
 
-## Build order status (IDEA.md §10)
+> **Not an attestation tool.** This system drafts and flags; a human
+> compliance owner still signs. See `IDEA.md` §1 for the full framing.
 
-- [x] **1. Data.** Synthetic corpus + questionnaire + ablation manifest.
-      Ground-truth labels are a template, awaiting human sign-off.
-- [ ] **2. Thin path.** One question, retrieve → answer → compare to label.
-- [ ] **3. Workflow.** Full step graph (LlamaIndex Workflows), Langfuse wired
-      in from the first run.
-- [ ] **4. Confidence.** NLI, then probe. Traffic light as rule cascade.
-- [ ] **5. UI.** Streamlit, both screens.
-- [ ] **6. Measure.** Threshold sweep, risk/effort curve, failure analysis.
+## Status
 
-## What's here after step 1
+Step 3 of 6 (workflow graph), in progress. See `HANDOFF.md` for the
+detailed current state, open tech debt, and the immediate next task.
+
+| Step                                           | Status                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| 1. Data (synthetic corpus + ground truth)      | done                                                                            |
+| 2. Thin path (first measured number)           | done                                                                            |
+| 3. Workflow (LlamaIndex Workflows graph)       | in progress — graph/ingestion/retrieval wired, `verify_gates()` not yet written |
+| 4. Confidence (NLI, probe, traffic light)      | blocked on 3                                                                    |
+| 5. UI (Streamlit)                              | blocked on 4                                                                    |
+| 6. Measure (threshold sweep, failure analysis) | blocked on 5                                                                    |
+
+## Why this exists
+
+Filling a PCI DSS questionnaire isn't hard because the answers are
+unknown — it's hard because someone has to locate the current supporting
+evidence for every requirement, across many documents, and personally
+attest it's true. This system automates the mechanical search for the
+~70% of items with clear evidence, and surfaces the remaining ~30% as an
+explicit, exportable gap list — rather than pretending to answer
+everything.
+
+Two purposes: a personal deep-dive into PCI DSS + RAG architecture, and a
+working demo for an AI-practitioners meetup group (turning a verbally
+floated idea into a working prototype).
+
+## Project structure
 
 ```
-data/
-  scripts/
-    generate_corpus.py            # writes data/corpus/*.md + data/manifest.json
-    generate_questions.py         # writes data/questions.json
-    generate_labels.py            # writes labels/*.csv
-    generate_ablation_manifest.py # writes data/ablation_manifest.json
-  corpus/            20 synthetic evidence docs (policies, tickets, scan
-                      reports, an AOC, a pentest summary, ...)
-  manifest.json       per-doc metadata: type, business_unit, effective_date,
-                       section_path, defect, intended supporting sub-claims
-  questions.json       27 questions / 38 reference sub-claims
-  ablation_manifest.json  doc-removal pairs for probe label generation (§6)
-
-labels/
-  ground_truth_template.csv   EMPTY — a human fills this in (see
-                               docs/LABELING_GUIDE.md). This, once filled
-                               and signed, is the only ground truth.
-  DRAFT_suggested_answers.csv NON-authoritative crib sheet, never consumed
-                               by the pipeline or eval harness.
-
-src/
-  verification/verifier.py   Contract only (types + signatures) for the
-                              deterministic gate layer. Logic intentionally
-                              NOT implemented — hand-written by a human,
-                              per IDEA.md §12.
-  ingestion/ retrieval/ agents/ workflow/ ui/ common/   empty, step 3+.
-
-docs/
-  LABELING_GUIDE.md   how to fill in ground truth, including the judgment
-                       calls the corpus was designed to force.
+IDEA.md                     — full spec, read this first
+HANDOFF.md                  — current state, in detail, for picking up work
+corpus/                     — 20 synthetic evidence documents (YAML front-matter)
+ground_truth_template.csv   — 38 hand-labelled sub-claim verdicts
+thin_path_saqa01.py         — Step 2: first measured number (retrieve → check → compare)
+thin_path_findings.md       — Step 2 findings log
+step3_workflow/             — Step 3: LlamaIndex Workflow graph
+├── events.py                 typed events for the pipeline
+├── workflow.py                the graph itself (fan-out/fan-in per sub-claim)
+├── ingestion.py                Docling + HybridChunker, front-matter validation
+├── retrieval.py                 hybrid BM25 + dense + RRF fusion + rerank
+├── verifier.py                   deterministic gates — hand-authored only, see below
+├── stubs.py                       mock components for smoke-testing the graph
+├── migrate_corpus.py               one-off: added front-matter to the real corpus
+└── run_demo.py                     smoke test entry point
 ```
 
-## Corpus design summary
+## Core design principle
 
-20 documents for one business unit (`ecommerce`), fully outsourced
-redirect/iframe payment page. Deliberate defects, per IDEA.md §2:
+> The pipeline is a deterministic state machine. LLMs are called _inside_
+> steps. They never decide the route.
 
-| Defect | Count | Example |
-|---|---|---|
-| `stale` | 1 doc | `SCAN-2025-Q3-011` — only ASV scan on file, >12mo old |
-| `partial` | 2 docs | `ACCESS-POL-009` (no access-review evidence), `DEVICE-INV-2026` (mobile gap) |
-| `near_miss` | 5 docs | wrong environment, superseded office, unapproved draft, etc. |
-| no evidence at all | 6 questions (`SAQA-13`, `14`, `25`, `26`, `27`, plus most of the N/A cluster) | zero corpus docs intentionally |
-| `not_applicable` (by design) | 8 questions | scope-based N/A for a merchant with no on-prem CDE |
+Concretely: the orchestrator is code, not an LLM router. Any LLM output
+that fails a deterministic gate is downgraded, never retried into
+acceptance. Every claim shown to a reviewer traces back to a chunk ID that
+exists in the index — chunk IDs come from the model, text comes from the
+index, never the reverse.
 
-Run the four scripts in order (`generate_corpus.py` →
-`generate_questions.py` → `generate_labels.py` →
-`generate_ablation_manifest.py`) to regenerate everything from scratch —
-they're deterministic and idempotent.
+## Boundaries (non-negotiable, see IDEA.md §12)
 
-## Not yet done (needs you, not an agent — IDEA.md §12)
+Two things in this repo are **hand-authored by Ulad only**, never by a
+coding agent:
 
-1. **Fill in `labels/ground_truth_template.csv`.** See
-   `docs/LABELING_GUIDE.md`. Nothing downstream (thresholds, probe training,
-   evaluation numbers) means anything until this exists.
-2. **Implement `src/verification/verifier.py`.** The contract is pinned;
-   the gate logic is the safety mechanism the whole project rests on and
-   must be hand-written and hand-reviewed.
+- **The deterministic verification layer** (`step3_workflow/verifier.py::verify_gates()`).
+  This is the safety mechanism the whole project is defended on.
+  Currently an unimplemented interface by design — see the module
+  docstring for the five gates it needs to enforce.
+- **Ground-truth verdict labels** (`ground_truth_template.csv`). Already
+  hand-labelled (Step 1). Model-generated labels would make every
+  downstream metric meaningless.
 
-## Next step (build order step 2)
+No real company data ever goes in this repository — synthetic corpus only
+("Fictitious Goods Inc.").
 
-Once at least a handful of `ground_truth_template.csv` rows are filled in:
-thinnest possible path — one question, naive retrieve → naive answer →
-compare to your label, by the dumbest method that produces a number. No
-Workflow graph, no reranker, no probe yet. That comes after there's a first
-measured baseline to improve on.
+## Quickstart
+
+No project-level venv exists yet (tracked as tech debt in `HANDOFF.md`).
+Once one is set up:
+
+```bash
+pip install -r requirements.txt
+python3 -m step3_workflow.run_demo
+```
+
+Expected result: the workflow graph runs decompose → retrieve → check for
+a sample question's sub-claims in parallel, then stops at the `verify`
+step with a `NotImplementedError` pointing at `verify_gates()` — that's
+the intended handoff boundary, not a bug.
+
+Retrieval and the checker LLM call out to Ollama; embeddings/reranking
+need models pulled locally. See `HANDOFF.md` for current host/GPU
+specifics.
+
+## Tooling
+
+Parsing: Docling + HybridChunker · Vector store: ChromaDB · Retrieval:
+LlamaIndex `QueryFusionRetriever` (RRF) + BM25 · Reranker:
+`bge-reranker-v2-m3` · Orchestration: LlamaIndex Workflows · Results:
+SQLite (planned) · UI: Streamlit (planned). Full list in `IDEA.md` §9.

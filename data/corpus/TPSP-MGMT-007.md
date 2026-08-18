@@ -2,10 +2,11 @@
 doc_id: TPSP-MGMT-007
 business_unit: ecommerce
 doc_type: policy
-document_date: 1970-01-01  # TODO(Ulad): no explicit date in body text, see note below
+document_date: 2026-03-30
 status: approved
 title: Third-Party Service Provider Management Policy
 ---
+
 # Third-Party Service Provider (TPSP) Management Policy
 
         ## 2. Monitoring TPSP Compliance

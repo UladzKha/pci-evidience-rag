@@ -2,10 +2,11 @@
 doc_id: ACCESS-POL-009
 business_unit: ecommerce
 doc_type: policy
-document_date: 1970-01-01  # TODO(Ulad): no explicit date in body text, see note below
+document_date: 2026-01-01
 status: approved
 title: Access Control Policy
 ---
+
 # Access Control Policy
 
         ## 3. Least Privilege

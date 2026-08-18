@@ -16,3 +16,7 @@ langfuse
 ragas
 pandas
 scikit-learn
+python-frontmatter
+docling-core
+pydantic
+llama-index-embeddings-ollama

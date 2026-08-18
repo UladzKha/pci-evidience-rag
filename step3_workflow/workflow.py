@@ -39,9 +39,26 @@ from step3_workflow.stubs import (
     check_subclaim,
     compute_confidence_signals,
     decompose_question,
-    retrieve_for_subclaim,
 )
 from step3_workflow.verifier import verify_gates
+
+# --- Retrieval wiring (real, not a stub — see retrieval.py) --------------
+# retrieve_for_subclaim() needs a RetrievalStack (embedding model, Chroma
+# connection, reranker — all process-level, expensive to rebuild). Build it
+# once, e.g. in __main__:
+#
+#   from step3_workflow.ingestion import load_corpus_nodes
+#   from step3_workflow.retrieval import build_retrieval_stack, retrieve_for_subclaim
+#   nodes = load_corpus_nodes(Path("corpus/"))
+#   stack = build_retrieval_stack(nodes)
+#   wf = PCIEvidenceWorkflow(timeout=60)
+#   wf.retrieval_stack = stack
+#
+# The `retrieve` step below reads self.retrieval_stack. If it isn't set
+# (e.g. run_demo.py's smoke test, which has no real corpus/Ollama/reranker
+# to build one), it falls back to the old dummy retriever from stubs.py so
+# the graph shape can still be exercised without a live corpus.
+from step3_workflow import stubs as _stubs
 
 # Placeholder "index" of chunk IDs that exist, until real ChromaDB ingestion
 # lands (Step 3, ingestion track). Needed by verify_gates() gate #1.
@@ -49,6 +66,11 @@ _FAKE_INDEX_CHUNK_IDS = {f"CHUNK-{i:03d}" for i in range(1, 21)}
 
 
 class PCIEvidenceWorkflow(Workflow):
+    # Set by the caller after construction, e.g. `wf.retrieval_stack = stack`
+    # (see the module-level comment above `_stubs` import). None = fall
+    # back to the dummy stub retriever (smoke-testing only).
+    retrieval_stack = None
+
     @step
     async def ingest_and_decompose(
         self, ctx: Context, ev: SAQAQuestionStart
@@ -68,7 +90,14 @@ class PCIEvidenceWorkflow(Workflow):
     async def retrieve(
         self, ctx: Context, ev: SubClaimRetrieveEvent
     ) -> SubClaimCheckEvent:
-        chunk_ids, scores = retrieve_for_subclaim(ev.sub_claim, ev.business_unit)
+        if self.retrieval_stack is not None:
+            from step3_workflow.retrieval import retrieve_for_subclaim
+
+            chunk_ids, scores = retrieve_for_subclaim(
+                self.retrieval_stack, ev.sub_claim, ev.business_unit
+            )
+        else:
+            chunk_ids, scores = _stubs.retrieve_for_subclaim(ev.sub_claim, ev.business_unit)
         return SubClaimCheckEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
