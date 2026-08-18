@@ -1,5 +1,11 @@
-# Payment Page Redirect Verification — Ticket
-
+---
+doc_id: REDIRECT-VERIFY-2026
+business_unit: ecommerce
+doc_type: ticket
+document_date: 1970-01-01  # TODO(Ulad): no explicit date in body text, see note below
+status: approved
+title: Payment Page Redirect Verification — Ticket
+---
 Ticket: QA-2026-118
         Title: Quarterly verification — checkout redirects fully to
         NorthStar Pay domain, no card fields rendered on merchant page

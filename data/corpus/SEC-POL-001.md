@@ -1,5 +1,11 @@
-# Information Security Policy v3.2
-
+---
+doc_id: SEC-POL-001
+business_unit: ecommerce
+doc_type: policy
+document_date: 2026-02-10
+status: approved
+title: Information Security Policy v3.2
+---
 # Information Security Policy — Fictitious Goods Inc.
         Version 3.2 — Effective 2026-02-10 — Owner: Head of IT Security (D. Osei)
 

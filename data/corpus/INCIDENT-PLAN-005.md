@@ -1,5 +1,11 @@
-# Incident Response Plan
-
+---
+doc_id: INCIDENT-PLAN-005
+business_unit: ecommerce
+doc_type: procedure
+document_date: 1970-01-01  # TODO(Ulad): no explicit date in body text, see note below
+status: approved
+title: Incident Response Plan
+---
 # Incident Response Plan
 
         ## 1. Overview

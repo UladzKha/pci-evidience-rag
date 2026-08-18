@@ -1,5 +1,11 @@
-# Payment Gateway Attestation of Compliance (Third-Party)
-
+---
+doc_id: VEND-AOC-014
+business_unit: ecommerce
+doc_type: attestation
+document_date: 2025-11-01
+status: approved
+title: Payment Gateway Attestation of Compliance (Third-Party)
+---
 # Attestation of Compliance — Hosted Payment Page Provider
         Provider: NorthStar Pay, Inc. (redirect/iframe checkout)
         AOC period: 2025-11-01 to 2026-11-01

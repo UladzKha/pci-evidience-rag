@@ -1,0 +1,22 @@
+# Corpus migration report
+
+- **ACCESS-POL-009** [⚠ TODO date] status=approved — No date/version stated in body text.
+- **CHG-2025-441** [OK] status=approved — Explicit: 'Verified closed: 2025-10-01'.
+- **DEVICE-INV-2026** [⚠ TODO date] status=approved — Only 'Q2 2026' stated — not a specific date, left as TODO rather than guessing a day.
+- **FIREWALL-DIAG-2024** [⚠ TODO date] status=approved — No date in body text (only in filename).
+- **GOV-2026-004** [OK] status=approved — Explicit: 'Closed: 2026-02-09'.
+- **HOSTING-AGREEMENT-2025** [⚠ TODO date] status=approved — No date in body text (only in filename).
+- **INCIDENT-PLAN-005** [⚠ TODO date] status=approved — No date stated in body text.
+- **IT-GENERAL-POL-002** [⚠ TODO date] status=approved — No date stated in body text.
+- **LOG-RETENTION-2026** [⚠ TODO date] status=approved — No date in body text (only in filename).
+- **MALWARE-POL-OLD** [⚠ TODO date] status=draft — Explicit: 'Status: DRAFT — never approved, never published.'
+- **MEDIA-DISPOSAL-2021** [⚠ TODO date] status=approved — No explicit date. Describes a 'now-closed' legacy server room — currency is questionable but not self-declared stale/draft; left for hand-review rather than assigning status unilaterally.
+- **PENTEST-2025-018** [OK] status=approved — Explicit test window '2025-08-25 to 2025-09-05' — used the end date.
+- **PHYSEC-POL-2022** [⚠ TODO date] status=approved — No document date stated (office 'closed in 2023' is about the office, not the doc's own date). Same note as MEDIA-DISPOSAL-2021: currency is questionable, not self-declared — left for hand-review.
+- **PW-POL-2025** [⚠ TODO date] status=approved — No date in body text (only in filename).
+- **REDIRECT-VERIFY-2026** [⚠ TODO date] status=approved — 'Status: Closed, Verified' but no specific close date stated.
+- **SCAN-2025-Q3-011** [OK] status=stale — Explicit: 'Scan date: 2025-08-20'. Status=stale is explicit in the doc's own text: 'this report is more than 12 months old and does not satisfy a current-evidence check.' This is the deliberately-stale document per IDEA.md §2.
+- **SEC-POL-001** [OK] status=approved — Explicit: 'Effective 2026-02-10'.
+- **TPSP-MGMT-007** [⚠ TODO date] status=approved — No date stated in body text.
+- **TRAIN-2026-002** [⚠ TODO date] status=approved — Only 'Period: H1 2026' stated — not a specific date, left as TODO.
+- **VEND-AOC-014** [OK] status=approved — Explicit AOC period '2025-11-01 to 2026-11-01' — used the start (issuance) date. Expiry (2026-11-01) is not captured in the current schema; add an `expiry_date` front-matter field later if the date-window gate needs it for attestations specifically.
