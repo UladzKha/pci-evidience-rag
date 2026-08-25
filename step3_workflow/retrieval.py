@@ -41,6 +41,7 @@ from dataclasses import dataclass
 
 import chromadb
 from llama_index.core import QueryBundle, VectorStoreIndex
+from llama_index.core.llms import MockLLM
 from llama_index.core.postprocessor import SentenceTransformerRerank
 from llama_index.core.retrievers import QueryFusionRetriever
 from llama_index.core.retrievers.fusion_retriever import FUSION_MODES
@@ -108,6 +109,33 @@ def build_retrieval_stack(
     )
 
 
+def build_chunk_metadata(nodes: list[TextNode]) -> dict[str, dict]:
+    """chunk_id -> that node's metadata. Source of truth for the §4.2 gates:
+    #1 (chunk exists in the index — membership in this dict *is* existence),
+    #3 (document date within the acceptable window), plus `status` as the
+    structured hook for the NEEDS_HUMAN vs NOT_MET calibration gap
+    (thin_path_findings.md #2, see ingestion.py's metadata schema note).
+
+    Build it from the same node list handed to build_retrieval_stack(), so
+    the gates and the retriever can never disagree about what is indexed.
+
+    Raises KeyError if any node lacks a chunk_id: ingestion.chunk_document()
+    always sets one, so a missing chunk_id means an ingestion bug, and
+    skipping the node would silently shrink the set of chunks the gates
+    consider to exist — every citation to it would then be rejected.
+    """
+    meta_by_chunk_id: dict[str, dict] = {}
+    for n in nodes:
+        chunk_id = n.metadata.get("chunk_id")
+        if not chunk_id:
+            raise KeyError(
+                f"node {n.node_id!r} has no chunk_id in its metadata; "
+                "ingestion.chunk_document() must set one for every node"
+            )
+        meta_by_chunk_id[chunk_id] = dict(n.metadata)
+    return meta_by_chunk_id
+
+
 def retrieve_for_subclaim(
     stack: RetrievalStack, sub_claim: SubClaim, business_unit: str
 ) -> tuple[list[str], dict[str, float]]:
@@ -147,6 +175,12 @@ def retrieve_for_subclaim(
         mode=FUSION_MODES.RECIPROCAL_RANK,
         similarity_top_k=FUSION_TOP_K,
         num_queries=1,  # no LLM query rewriting/expansion — keep retrieval deterministic (§3)
+        # QueryFusionRetriever resolves an LLM in __init__ regardless of
+        # num_queries, and llama-index's default is OpenAI. With num_queries=1
+        # no query generation happens, so the LLM is never called — MockLLM is
+        # passed explicitly to keep the OpenAI dependency out of the retrieval
+        # path entirely (IDEA.md §3: no LLM in routing; §2: local only).
+        llm=MockLLM(),
         use_async=False,
     )
 

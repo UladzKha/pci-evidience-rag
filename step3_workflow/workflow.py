@@ -44,15 +44,21 @@ from step3_workflow.verifier import verify_gates
 
 # --- Retrieval wiring (real, not a stub — see retrieval.py) --------------
 # retrieve_for_subclaim() needs a RetrievalStack (embedding model, Chroma
-# connection, reranker — all process-level, expensive to rebuild). Build it
-# once, e.g. in __main__:
+# connection, reranker — all process-level, expensive to rebuild), and
+# verify_gates() needs the metadata of every indexed chunk. Both come from
+# the same node list, so build them together, once, e.g. in __main__:
 #
 #   from step3_workflow.ingestion import load_corpus_nodes
-#   from step3_workflow.retrieval import build_retrieval_stack, retrieve_for_subclaim
+#   from step3_workflow.retrieval import build_chunk_metadata, build_retrieval_stack
 #   nodes = load_corpus_nodes(Path("corpus/"))
 #   stack = build_retrieval_stack(nodes)
+#   chunk_meta = build_chunk_metadata(nodes)
 #   wf = PCIEvidenceWorkflow(timeout=60)
 #   wf.retrieval_stack = stack
+#   wf.chunk_meta = chunk_meta
+#
+# Building both from the same `nodes` is what keeps the gates and the
+# retriever agreeing on what is indexed.
 #
 # The `retrieve` step below reads self.retrieval_stack. If it isn't set
 # (e.g. run_demo.py's smoke test, which has no real corpus/Ollama/reranker
@@ -60,16 +66,20 @@ from step3_workflow.verifier import verify_gates
 # the graph shape can still be exercised without a live corpus.
 from step3_workflow import stubs as _stubs
 
-# Placeholder "index" of chunk IDs that exist, until real ChromaDB ingestion
-# lands (Step 3, ingestion track). Needed by verify_gates() gate #1.
-_FAKE_INDEX_CHUNK_IDS = {f"CHUNK-{i:03d}" for i in range(1, 21)}
-
 
 class PCIEvidenceWorkflow(Workflow):
     # Set by the caller after construction, e.g. `wf.retrieval_stack = stack`
     # (see the module-level comment above `_stubs` import). None = fall
     # back to the dummy stub retriever (smoke-testing only).
     retrieval_stack = None
+
+    # Set by the caller after construction, from the same nodes as the
+    # retrieval stack: `wf.chunk_meta = build_chunk_metadata(nodes)`.
+    # verify_gates() reads it for chunk existence (§4.2 #1) and the date
+    # window (#3). None = not set; `verify` raises rather than guessing,
+    # since an empty dict would mean "no chunk exists" and would reject
+    # every citation silently.
+    chunk_meta: dict[str, dict] | None = None
 
     @step
     async def ingest_and_decompose(
@@ -120,10 +130,20 @@ class PCIEvidenceWorkflow(Workflow):
     async def verify(
         self, ctx: Context, ev: SubClaimVerifyEvent
     ) -> SubClaimConfidenceEvent:
+        if self.chunk_meta is None:
+            raise RuntimeError(
+                "chunk_meta not set; build it with "
+                "retrieval.build_chunk_metadata() and assign before running "
+                "(wf.chunk_meta = build_chunk_metadata(nodes) — the same "
+                "nodes given to build_retrieval_stack()). Not defaulted to "
+                "an empty dict on purpose: that would tell verify_gates() "
+                "no chunk exists, and every citation would be rejected "
+                "silently."
+            )
         # verify_gates() is unimplemented by design — see verifier.py.
         # This step is otherwise fully wired: once the gates exist, this
         # line is the only thing that starts producing real output.
-        final_verdict, gate_failures = verify_gates(ev, _FAKE_INDEX_CHUNK_IDS)
+        final_verdict, gate_failures = verify_gates(ev, self.chunk_meta)
         return SubClaimConfidenceEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,

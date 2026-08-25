@@ -16,12 +16,18 @@ from __future__ import annotations
 
 import asyncio
 
+from step3_workflow import stubs
 from step3_workflow.events import SAQAQuestionStart
 from step3_workflow.workflow import PCIEvidenceWorkflow
 
 
 async def main() -> None:
     wf = PCIEvidenceWorkflow(timeout=30, verbose=True)
+    # No retrieval_stack (no corpus/Ollama/reranker here), so the graph runs
+    # on stubs.retrieve_for_subclaim() and its CHUNK-0xx pool. verify() needs
+    # matching chunk metadata or it refuses to run — hand it the stub pool's.
+    # Real runs use retrieval.build_chunk_metadata(nodes) instead.
+    wf.chunk_meta = stubs.FAKE_CHUNK_META
     try:
         result = await wf.run(
             start_event=SAQAQuestionStart(

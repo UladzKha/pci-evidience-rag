@@ -13,6 +13,8 @@ Replace, roughly in this order, per the Step 3 handoff:
   - check_subclaim()             → HF transformers checker, outlines-
                                     constrained JSON, temperature 0
   - compute_confidence_signals() → HHEM-2.1-open NLI + linear probe (Step 4)
+  - FAKE_CHUNK_META               → retrieval.build_chunk_metadata(nodes)
+                                    over the ingested corpus
 
 verify_gates() in verifier.py is NOT a stub — it is an intentionally
 unimplemented interface. See that file's docstring.
@@ -25,6 +27,31 @@ import random
 from step3_workflow.events import SubClaim, Verdict
 
 _FAKE_CHUNK_POOL = [f"CHUNK-{i:03d}" for i in range(1, 21)]
+
+# STUB stand-in for retrieval.build_chunk_metadata() over a real corpus:
+# metadata for every chunk in _FAKE_CHUNK_POOL, in the shape
+# ingestion.chunk_document() produces. Values are invented; the shape and
+# the key set are not — they match the front-matter schema so verify_gates()
+# can be exercised locally (run_demo.py) before there is a real index.
+#
+# Deliberately not uniform: a quarter of the pool is dated 2019 (outside any
+# plausible date window, gate §4.2 #3) and every fifth chunk is `stale`, so
+# the gates have something to actually fire on. Chunk IDs here look like
+# CHUNK-001, NOT the real ACCESS-POL-009::000 form — this pool only pairs
+# with stubs.retrieve_for_subclaim(), never with the real retriever.
+FAKE_CHUNK_META: dict[str, dict] = {
+    c: {
+        "chunk_id": c,
+        "doc_id": f"FAKE-DOC-{i:03d}",
+        "business_unit": "ecommerce",
+        "doc_type": "policy",
+        "document_date": "2025-06-01" if i % 4 else "2019-01-01",
+        "status": "approved" if i % 5 else "stale",
+        "title": f"Fake Policy {i}",
+        "section_path": "Fake Policy > Section",
+    }
+    for i, c in enumerate(_FAKE_CHUNK_POOL, start=1)
+}
 
 
 def decompose_question(question_id: str, question_text: str) -> list[SubClaim]:

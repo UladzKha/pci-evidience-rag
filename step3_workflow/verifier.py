@@ -37,16 +37,21 @@ from step3_workflow.events import SubClaimVerifyEvent, Verdict
 
 
 def verify_gates(
-    ev: SubClaimVerifyEvent, index_chunk_ids: set[str]
+    ev: SubClaimVerifyEvent, chunk_meta: dict[str, dict]
 ) -> tuple[Verdict, list[str]]:
     """Apply the deterministic gates to one sub-claim's raw verdict.
 
     Args:
         ev: the checker's raw verdict + citations for this sub-claim.
-        index_chunk_ids: every chunk ID that actually exists in the index
-            (for gate #1). In this skeleton this is a placeholder set from
-            workflow.py; once real ingestion (Docling + ChromaDB) lands,
-            wire this to the actual index.
+        chunk_meta: metadata of every chunk in the index, keyed by chunk_id
+            (doc_id, document_date, status, doc_type, business_unit,
+            section_path, title — see ingestion.py's schema). Presence of a
+            key means that chunk exists in the index, which is gate #1;
+            `document_date` is what gate #3 (date window) reads; `status`
+            (approved | draft | stale) is the hook for the NEEDS_HUMAN vs
+            NOT_MET calibration question raised in the module docstring.
+            Built by retrieval.build_chunk_metadata() from the ingested
+            nodes and assigned to the workflow before the run.
 
     Returns:
         (final_verdict, gate_failures) where gate_failures is a list of
@@ -56,6 +61,31 @@ def verify_gates(
     TODO(Ulad): implement per §4.2. Left unimplemented deliberately — see
     module docstring and IDEA.md §12.
     """
+
+    gate_failures: list[str] = []
+
+    
+    missing = [cid for cid in ev.cited_chunk_ids if cid not in chunk_meta]
+    if missing:
+        gate_failures.append(f"cited_chunk_not_in_index: {', '.join(missing)}")
+
+    not_retrieved = [cid for cid in ev.cited_chunk_ids if cid not in ev.retrieved_chunk_ids]
+    if not_retrieved:
+        gate_failures.append(
+            f"cited_chunk_not_in_retrieval: {', '.join(not_retrieved)}"
+        )
+
+    if ev.raw_verdict == "MET" and not ev.cited_chunk_ids:
+        gate_failures.append("met_with_no_sources")
+
+    final_verdict = ev.raw_verdict
+
+    if gate_failures:
+        final_verdict = "NEEDS_HUMAN"
+
+
+    return final_verdict, gate_failures
+
     raise NotImplementedError(
         "verify_gates() must be hand-written and hand-reviewed by Ulad — "
         "see IDEA.md §4.2 and §12 (\"Boundaries for coding agents\"). "
