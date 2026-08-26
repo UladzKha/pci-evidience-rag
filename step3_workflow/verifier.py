@@ -7,26 +7,57 @@ agents"):
     mechanism the whole project is defended on. It is hand-written and
     hand-reviewed."
 
-This file is intentionally left as an interface only. Ulad writes the gate
-logic himself. workflow.py calls verify_gates() as-is and will raise
+Status: gates 1-4 implemented and covered by tests/test_verifier.py
+(10 tests, run with `python -m pytest -v` from the repo root). A status
+gate — see the open question at the bottom — is not written yet.
 
-Gates to implement (§4.2). ALL must pass or the sub-claim is downgraded to
+Gates (§4.2). ALL must pass or the sub-claim is downgraded to
 NEEDS_HUMAN. Gates win over scores unconditionally — no averaging, no
 partial credit:
 
   1. every cited chunk ID exists in the index
   2. every cited chunk was actually in this sub-claim's retrieval result set
   3. document date within the acceptable window
-  4. MET is impossible with an empty source list, every sub-claim has at least one source
+  4. MET is impossible with an empty source list
 
-Also relevant from Step 2 findings (thin_path_findings.md, item 2): the
-ground-truth labelling policy distinguishes "zero evidence" (NOT_MET) from
-"evidence exists but is stale/unapproved/wrong-authority" (NEEDS_HUMAN).
-The checker LLM currently collapses these. Whether that distinction belongs
-in these gates (e.g. a document-date/status gate that downgrades to
-NEEDS_HUMAN rather than leaving NOT_MET as-is) or elsewhere in the pipeline
-is a design call for whoever implements this — flagged here since it's the
-most natural place for it to live.
+Gate 4 subsumes the original gate 5 ("every sub-claim has at least one
+source"). The unconditional form would be wrong here: the labelling
+policy reads "zero documents on the topic" as a confident NOT_MET, so an
+empty citation list is correct for those, and requiring a source
+regardless would push 10 of 38 correct NOT_MET labels into NEEDS_HUMAN.
+Restated per verdict: MET needs a source, NOT_MET without sources
+passes. Guarded by test_not_met_without_sources_passes.
+
+Decisions behind the implementation — policy, not mechanics, and none of
+it derivable from §4.2 alone:
+
+  - Any gate that fires downgrades to NEEDS_HUMAN regardless of the raw
+    verdict. A fabricated citation means the model lost the sub-claim as
+    a whole, not that one reference is defective.
+  - One entry in gate_failures = one gate that fired, not one per chunk.
+    len(gate_failures) is the number of problems.
+  - Duplicate reporting is deliberate: a fabricated chunk trips both
+    gate 1 and gate 2. The gates are independent and each speaks to its
+    own property.
+  - Gate 1 does not react to an empty citation list. Whether sources are
+    required at all is gate 4's job, which is the gate that looks at the
+    verdict.
+  - Date window: 365 days, flat, not keyed on doc_type. The doc types
+    actually present are policies and vendor AOCs, both annual under the
+    standard; quarterly artefacts (ASV scan reports) do not occur in a
+    SAQ A corpus. Comparison is strict — a document dated exactly on the
+    boundary is still valid, matching "at least once every 12 months".
+    Guarded by test_document_on_edge_of_window_passes.
+
+Open: NEEDS_HUMAN vs NOT_MET calibration (Step 2 findings,
+thin_path_findings.md item 2). The labelling policy separates "zero
+evidence" (NOT_MET) from "evidence exists but is stale, unapproved, or
+of doubtful authority" (NEEDS_HUMAN); the checker LLM collapses the two.
+`status` (approved | draft | stale) is available in chunk_meta and is
+the structured hook for a gate that makes the distinction without asking
+the model to infer it. MALWARE-POL-OLD is waiting as the regression
+case: fresh date, status draft, so it exercises "gates do not average
+and do not cancel each other out" once such a gate exists.
 """
 
 from __future__ import annotations
@@ -48,19 +79,34 @@ def verify_gates(
             (doc_id, document_date, status, doc_type, business_unit,
             section_path, title — see ingestion.py's schema). Presence of a
             key means that chunk exists in the index, which is gate #1;
-            `document_date` is what gate #3 (date window) reads; `status`
-            (approved | draft | stale) is the hook for the NEEDS_HUMAN vs
-            NOT_MET calibration question raised in the module docstring.
-            Built by retrieval.build_chunk_metadata() from the ingested
-            nodes and assigned to the workflow before the run.
+            `document_date` is what gate #3 reads; `status` is the hook for
+            the calibration question in the module docstring. Built by
+            retrieval.build_chunk_metadata() from the ingested nodes and
+            assigned to the workflow before the run.
+
+            `document_date` arrives as an ISO string, not a date object:
+            Chroma only stores scalars in metadata, so the conversion
+            happens here via date.fromisoformat rather than upstream. A
+            missing or malformed `document_date` raises — that is an
+            ingestion bug, not a gate outcome. Ingestion validates the
+            front-matter strictly and fails earlier; a .get() with a
+            fallback here would turn a data defect into a yellow verdict
+            indistinguishable from real staleness.
+        as_of_date: the date the assessment is made as of — not "today".
+            No default, deliberately: date.today() would make the gate a
+            function of the system clock and destroy reproducibility of
+            the measured numbers (§3). It is a run-level parameter, stored
+            alongside run_id (§8.1). MAX_DOCUMENT_AGE_DAYS is counted
+            backwards from it.
 
     Returns:
-        (final_verdict, gate_failures) where gate_failures is a list of
-        human-readable gate names that fired. Empty list = no gate fired,
-        raw verdict stands unchanged.
+        (final_verdict, gate_failures). Each entry in gate_failures is one
+        gate that fired, formatted as "gate_name: chunk_id, chunk_id" —
+        except met_with_no_sources, which carries no ids by definition.
+        Empty list = no gate fired, raw verdict stands unchanged.
 
-    TODO(Ulad): implement per §4.2. Left unimplemented deliberately — see
-    module docstring and IDEA.md §12.
+    Contract is pinned by tests/test_verifier.py; run with
+    `python -m pytest -v` from the repo root.
     """
 
     gate_failures: list[str] = []
@@ -96,13 +142,9 @@ def verify_gates(
     if expired:
         gate_failures.append(f"document_date_out_of_window: {', '.join(expired)}")
 
-
     final_verdict = ev.raw_verdict
 
     if gate_failures:
         final_verdict = "NEEDS_HUMAN"
-
-    
-
 
     return final_verdict, gate_failures
