@@ -48,14 +48,22 @@ it derivable from §4.2 alone:
     SAQ A corpus. Comparison is strict — a document dated exactly on the
     boundary is still valid, matching "at least once every 12 months".
     Guarded by test_document_on_edge_of_window_passes.
-    as_of_date for real runs is 2026-08-16 — the date the ground truth was
-    labelled (review_date in ground_truth_template.csv, identical across all 38 rows).
-    Not a submission date and not today(): the corpus defects and the labels were both 
-    authored relative to that day, and any later reference point silently re-decides
-    labels the reviewer already made. At 2026-11-01 five labels would trip gate 3
-    instead of two, including SAQA-04's NOT_MET, and SAQA-23's semantic near-miss would
-    be closed by date before reaching the checker. The constant lives in config.py;
-    the value in test_verifier.py is unrelated and must not be synced to it.
+
+    as_of_date for real runs is 2026-08-16, defined in config.py. That
+    is the date the ground truth was labelled — review_date in
+    labels/ground_truth_template.csv, identical across all 38 rows — not
+    a submission date and not today(). The corpus defects and the labels
+    were both authored relative to that day, so any later reference point
+    silently re-decides labels the reviewer already made: at 2026-11-01
+    gate 3 fires on five labels instead of two, including SAQA-04's
+    NOT_MET, and SAQA-23's near-miss (a change ticket that answers a
+    related but different question) is closed by date before the checker
+    ever sees it. Known fragility: SCAN-2025-Q3-011 (2025-08-20) sits
+    four days inside the window, so SAQA-04 survives by a narrow margin.
+    The AS_OF constant in tests/test_verifier.py is unrelated to this
+    one and must not be synced to it — the dates in that file's META are
+    positioned relative to it, and test_document_on_edge_of_window_passes
+    would silently stop testing the boundary.
 
 Open: NEEDS_HUMAN vs NOT_MET calibration (Step 2 findings,
 thin_path_findings.md item 2). The labelling policy separates "zero

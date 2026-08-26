@@ -3,10 +3,16 @@
 Exercises the graph shape (fan-out over sub-claims at ingest_and_decompose,
 fan-in at aggregate) end-to-end using the STUB components in stubs.py.
 
-Expected behaviour: the graph runs decompose → retrieve → check for all
-sub-claims in parallel, then hits NotImplementedError at the verify step.
-That is NOT a bug — it's the handoff boundary. verify_gates() is
-intentionally unauthored; see verifier.py's docstring for why.
+Expected behaviour: the graph runs decompose → retrieve → check →
+verify → estimate_confidence for all sub-claims in parallel, fans in
+at aggregate, and returns a QuestionResult with a traffic light.
+Gates 1-4 are real; everything else is a stub, so the verdicts mean
+nothing — this proves the graph shape, not the answers.
+
+stubs.FAKE_CHUNK_META carries dates chosen relative to
+config.AS_OF_DATE so that gate 3 fires on some sub-claims and not
+others. If it fired on all of them the smoke test would stop
+distinguishing states.
 
 Run with:
     cd pci-evidence-rag && python -m step3_workflow.run_demo
@@ -29,19 +35,15 @@ async def main() -> None:
     # Real runs use retrieval.build_chunk_metadata(nodes) instead.
     wf.chunk_meta = stubs.FAKE_CHUNK_META
     wf.as_of_date = AS_OF_DATE
-    try:
-        result = await wf.run(
-            start_event=SAQAQuestionStart(
-                question_id="SAQA-01",
-                question_text="Is a formal security policy documented and approved?",
-                business_unit="ecommerce",
-            )
+    result = await wf.run(
+        start_event=SAQAQuestionStart(
+            question_id="SAQA-01",
+            question_text="Is a formal security policy documented and approved?",
+            business_unit="ecommerce",
         )
-        print("\n=== RESULT ===")
-        print(result)
-    except NotImplementedError as e:
-        print("\n=== STOPPED AT verify() — EXPECTED, see verifier.py ===")
-        print(e)
+    )
+    print("\n=== RESULT ===")
+    print(result)
 
 
 if __name__ == "__main__":

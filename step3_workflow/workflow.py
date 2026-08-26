@@ -5,8 +5,8 @@
            → aggregate to traffic light → persist run
 
 Every step below is currently backed by a STUB (see stubs.py) except the
-gate call inside `verify`, which calls verifier.verify_gates() —
-deliberately unimplemented, see that file.
+gate call inside `verify`, which calls the real, hand-written
+verifier.verify_gates() (gates 1-4; see that file).
 
 The graph shape itself (event types, fan-out over sub-claims, fan-in at
 aggregate) is real and meant to survive into later steps: swap stub
@@ -151,9 +151,9 @@ class PCIEvidenceWorkflow(Workflow):
                 "no chunk exists, and every citation would be rejected "
                 "silently."
             )
-        # verify_gates() is unimplemented by design — see verifier.py.
-        # This step is otherwise fully wired: once the gates exist, this
-        # line is the only thing that starts producing real output.
+        # Gates 1-4 are live. as_of_date is run-level config, like
+        # chunk_meta: one value per run, set on the instance by the caller,
+        # never copied into per-sub-claim events.
         final_verdict, gate_failures = verify_gates(ev, self.chunk_meta, as_of_date=self.as_of_date)
         return SubClaimConfidenceEvent(
             question_id=ev.question_id,

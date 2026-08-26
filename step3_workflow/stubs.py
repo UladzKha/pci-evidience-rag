@@ -16,8 +16,9 @@ Replace, roughly in this order, per the Step 3 handoff:
   - FAKE_CHUNK_META               → retrieval.build_chunk_metadata(nodes)
                                     over the ingested corpus
 
-verify_gates() in verifier.py is NOT a stub — it is an intentionally
-unimplemented interface. See that file's docstring.
+verify_gates() in verifier.py is NOT a stub and never becomes one:
+gates 1-4 are hand-written and hand-reviewed per IDEA.md §12. See that
+file's docstring.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ FAKE_CHUNK_META: dict[str, dict] = {
         "doc_id": f"FAKE-DOC-{i:03d}",
         "business_unit": "ecommerce",
         "doc_type": "policy",
-        "document_date": "2025-06-01" if i % 4 else "2019-01-01",
+        "document_date": "2026-03-01" if i % 4 else "2019-01-01",
         "status": "approved" if i % 5 else "stale",
         "title": f"Fake Policy {i}",
         "section_path": "Fake Policy > Section",
