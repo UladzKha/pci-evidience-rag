@@ -9,7 +9,6 @@ agents"):
 
 This file is intentionally left as an interface only. Ulad writes the gate
 logic himself. workflow.py calls verify_gates() as-is and will raise
-NotImplementedError until this is filled in — that's expected, not a bug.
 
 Gates to implement (§4.2). ALL must pass or the sub-claim is downgraded to
 NEEDS_HUMAN. Gates win over scores unconditionally — no averaging, no
@@ -18,8 +17,7 @@ partial credit:
   1. every cited chunk ID exists in the index
   2. every cited chunk was actually in this sub-claim's retrieval result set
   3. document date within the acceptable window
-  4. MET is impossible with an empty source list
-  5. every sub-claim has at least one source
+  4. MET is impossible with an empty source list, every sub-claim has at least one source
 
 Also relevant from Step 2 findings (thin_path_findings.md, item 2): the
 ground-truth labelling policy distinguishes "zero evidence" (NOT_MET) from
@@ -32,12 +30,15 @@ most natural place for it to live.
 """
 
 from __future__ import annotations
+from datetime import date, timedelta
 
 from step3_workflow.events import SubClaimVerifyEvent, Verdict
 
+MAX_DOCUMENT_AGE_DAYS = 365
+
 
 def verify_gates(
-    ev: SubClaimVerifyEvent, chunk_meta: dict[str, dict]
+    ev: SubClaimVerifyEvent, chunk_meta: dict[str, dict], *, as_of_date: date
 ) -> tuple[Verdict, list[str]]:
     """Apply the deterministic gates to one sub-claim's raw verdict.
 
@@ -78,18 +79,30 @@ def verify_gates(
     if ev.raw_verdict == "MET" and not ev.cited_chunk_ids:
         gate_failures.append("met_with_no_sources")
 
+    # gate 3
+    earliest_allowed = as_of_date - timedelta(days=MAX_DOCUMENT_AGE_DAYS)
+    
+    expired: list[str] = []
+
+    for cid in ev.cited_chunk_ids:
+        if cid not in chunk_meta:
+            continue  # already caught by gate 1
+        raw_date = chunk_meta[cid]["document_date"]
+        doc_date = date.fromisoformat(raw_date)
+
+        if doc_date < earliest_allowed:
+            expired.append(cid)
+
+    if expired:
+        gate_failures.append(f"document_date_out_of_window: {', '.join(expired)}")
+
+
     final_verdict = ev.raw_verdict
 
     if gate_failures:
         final_verdict = "NEEDS_HUMAN"
 
+    
+
 
     return final_verdict, gate_failures
-
-    raise NotImplementedError(
-        "verify_gates() must be hand-written and hand-reviewed by Ulad — "
-        "see IDEA.md §4.2 and §12 (\"Boundaries for coding agents\"). "
-        "The workflow step calling this function is PCIEvidenceWorkflow.verify "
-        "in workflow.py; it is wired up and ready, just waiting on this "
-        "function body."
-    )
