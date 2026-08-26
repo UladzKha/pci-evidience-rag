@@ -1,28 +1,29 @@
-"""Step 3 skeleton: LlamaIndex Workflow graph (IDEA.md §4.1).
+"""Step 3: LlamaIndex Workflow graph (IDEA.md §4.1).
 
     ingest → decompose → retrieve (parallel per sub-claim) → check
            → verify (deterministic gates) → estimate confidence
            → aggregate to traffic light → persist run
 
-Every step below is currently backed by a STUB (see stubs.py) except the
-gate call inside `verify`, which calls the real, hand-written
-verifier.verify_gates() (gates 1-4; see that file).
+Real components: `retrieve` (retrieval.py), `check` (checker.py), and the
+gate call inside `verify` (the hand-written verifier.py, gates 1-4).
+Still stubbed: `ingest_and_decompose` and `estimate_confidence` (Step 4).
 
-The graph shape itself (event types, fan-out over sub-claims, fan-in at
-aggregate) is real and meant to survive into later steps: swap stub
-bodies for real components without touching the shape of the graph.
+Each swappable component is an instance attribute set by the caller after
+construction; None means fall back to the stub. That keeps run_demo.py
+--stubs runnable on a machine with no corpus, no Ollama and no GPU.
 
-Not yet wired in (comes with later steps, not this skeleton):
-  - Langfuse tracing (IDEA.md §10: "wired in from the first run, not
-    retrofitted" — the first *real* run, once components stop being
-    stubs; tracing a stub's fake data isn't worth the wiring yet)
-  - persist-to-SQLite step (§8.1) — aggregate() currently just returns
-    the QuestionResult; add a PersistEvent/persist() step once there's
-    a real run worth persisting
-  - real chunk index (ingestion track: Docling + HybridChunker + Chroma)
+The graph shape (event types, fan-out over sub-claims, fan-in at
+aggregate) is meant to survive into later steps: swap component bodies
+without touching the shape.
+
+Not yet wired in:
+  - Langfuse tracing (§10) — due now that components are real
+  - persist-to-SQLite step (§8.1)
 """
 
 from __future__ import annotations
+
+import asyncio
 from datetime import date
 
 from llama_index.core.workflow import Context, StopEvent, Workflow, step
@@ -36,50 +37,39 @@ from step3_workflow.events import (
     SubClaimRetrieveEvent,
     SubClaimVerifyEvent,
 )
-from step3_workflow.stubs import (
-    check_subclaim,
-    compute_confidence_signals,
-    decompose_question,
-)
+from step3_workflow.stubs import compute_confidence_signals, decompose_question
 from step3_workflow.verifier import verify_gates
 
-# --- Retrieval wiring (real, not a stub — see retrieval.py) --------------
-# retrieve_for_subclaim() needs a RetrievalStack (embedding model, Chroma
-# connection, reranker — all process-level, expensive to rebuild), and
-# verify_gates() needs the metadata of every indexed chunk. Both come from
-# the same node list, so build them together, once, e.g. in __main__:
+# --- Component wiring, all set by the caller ----------------------------
+# retrieve_for_subclaim() needs a RetrievalStack, the checker needs chunk
+# text, and verify_gates() needs the metadata of every indexed chunk. All
+# three come from the same node list, so build them together, once:
 #
-#   from step3_workflow.ingestion import load_corpus_nodes
-#   from step3_workflow.retrieval import build_chunk_metadata, build_retrieval_stack
-#   nodes = load_corpus_nodes(Path("corpus/"))
-#   stack = build_retrieval_stack(nodes)
-#   chunk_meta = build_chunk_metadata(nodes)
-#   wf = PCIEvidenceWorkflow(timeout=60)
-#   wf.retrieval_stack = stack
-#   wf.chunk_meta = chunk_meta
+#   nodes = load_corpus_nodes(Path("data/corpus"))
+#   wf.retrieval_stack = build_retrieval_stack(nodes)
+#   wf.chunk_meta      = build_chunk_metadata(nodes)
+#   wf.checker         = ComplianceChecker(build_chunk_text(nodes), chunk_meta)
+#   wf.as_of_date      = config.AS_OF_DATE
 #
-# Building both from the same `nodes` is what keeps the gates and the
-# retriever agreeing on what is indexed.
-#
-# The `retrieve` step below reads self.retrieval_stack. If it isn't set
-# (e.g. run_demo.py's smoke test, which has no real corpus/Ollama/reranker
-# to build one), it falls back to the old dummy retriever from stubs.py so
-# the graph shape can still be exercised without a live corpus.
+# Building all of them from the same `nodes` is what keeps the retriever,
+# the checker and the gates agreeing on what is indexed.
 from step3_workflow import stubs as _stubs
 
 
 class PCIEvidenceWorkflow(Workflow):
-    # Set by the caller after construction, e.g. `wf.retrieval_stack = stack`
-    # (see the module-level comment above `_stubs` import). None = fall
-    # back to the dummy stub retriever (smoke-testing only).
+    # None = fall back to the dummy stub retriever (smoke-testing only).
     retrieval_stack = None
 
-    # Set by the caller after construction, from the same nodes as the
-    # retrieval stack: `wf.chunk_meta = build_chunk_metadata(nodes)`.
-    # verify_gates() reads it for chunk existence (§4.2 #1) and the date
-    # window (#3). None = not set; `verify` raises rather than guessing,
-    # since an empty dict would mean "no chunk exists" and would reject
-    # every citation silently.
+    # None = fall back to stubs.check_subclaim() (smoke-testing only).
+    # Unlike chunk_meta below, a missing checker is survivable: the stub
+    # produces a shaped-but-meaningless verdict, which is exactly what the
+    # graph-shape test wants.
+    checker = None
+
+    # From the same nodes as the retrieval stack. verify_gates() reads it
+    # for chunk existence (§4.2 #1) and the date window (#3). None = not
+    # set; `verify` raises rather than guessing, since an empty dict would
+    # mean "no chunk exists" and would reject every citation silently.
     chunk_meta: dict[str, dict] | None = None
     as_of_date: date | None = None
 
@@ -102,6 +92,11 @@ class PCIEvidenceWorkflow(Workflow):
     async def retrieve(
         self, ctx: Context, ev: SubClaimRetrieveEvent
     ) -> SubClaimCheckEvent:
+        # NOTE: this call is synchronous and blocks the event loop, so
+        # num_workers=4 does not actually parallelise retrieval. Left as
+        # is deliberately: the reranker is a shared CrossEncoder and
+        # serial calls keep its scores trivially reproducible (§3). Revisit
+        # only if retrieval latency shows up in a measurement.
         if self.retrieval_stack is not None:
             from step3_workflow.retrieval import retrieve_for_subclaim
 
@@ -109,7 +104,9 @@ class PCIEvidenceWorkflow(Workflow):
                 self.retrieval_stack, ev.sub_claim, ev.business_unit
             )
         else:
-            chunk_ids, scores = _stubs.retrieve_for_subclaim(ev.sub_claim, ev.business_unit)
+            chunk_ids, scores = _stubs.retrieve_for_subclaim(
+                ev.sub_claim, ev.business_unit
+            )
         return SubClaimCheckEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
@@ -119,7 +116,19 @@ class PCIEvidenceWorkflow(Workflow):
 
     @step(num_workers=4)
     async def check(self, ctx: Context, ev: SubClaimCheckEvent) -> SubClaimVerifyEvent:
-        verdict, cited = check_subclaim(ev.sub_claim, ev.retrieved_chunk_ids)
+        if self.checker is not None:
+            # Blocking HTTP call to Ollama, pushed off the event loop so
+            # num_workers=4 is real. Greedy decoding makes each request
+            # independent, so concurrency does not cost reproducibility.
+            # If VRAM is tight with a 27B model, drop num_workers to 1
+            # rather than serialising inside the checker.
+            verdict, cited = await asyncio.to_thread(
+                self.checker.check_subclaim, ev.sub_claim, ev.retrieved_chunk_ids
+            )
+        else:
+            verdict, cited = _stubs.check_subclaim(
+                ev.sub_claim, ev.retrieved_chunk_ids
+            )
         return SubClaimVerifyEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
@@ -140,7 +149,7 @@ class PCIEvidenceWorkflow(Workflow):
                 "of the system clock and the same corpus would give "
                 "different verdicts in different months (§3)."
             )
-        
+
         if self.chunk_meta is None:
             raise RuntimeError(
                 "chunk_meta not set; build it with "
@@ -154,7 +163,9 @@ class PCIEvidenceWorkflow(Workflow):
         # Gates 1-4 are live. as_of_date is run-level config, like
         # chunk_meta: one value per run, set on the instance by the caller,
         # never copied into per-sub-claim events.
-        final_verdict, gate_failures = verify_gates(ev, self.chunk_meta, as_of_date=self.as_of_date)
+        final_verdict, gate_failures = verify_gates(
+            ev, self.chunk_meta, as_of_date=self.as_of_date
+        )
         return SubClaimConfidenceEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
@@ -189,10 +200,12 @@ class PCIEvidenceWorkflow(Workflow):
         if results is None:
             return None  # still waiting on sibling sub-claims
 
-        # NOTE: placeholder aggregation, NOT §7's rule cascade. The real
-        # traffic-light logic depends on verify_gates() existing first
-        # (gates win over scores unconditionally, §5) — write it alongside
-        # the gates in Step 4, not before. This just proves the fan-in wiring.
+        # KNOWN DEFECT, not just a placeholder: the gate_failures branch
+        # sits ahead of the NOT_MET branch, so a question whose sub-claims
+        # are cleanly NOT_MET (§7: RED, "no basis in the corpus") comes out
+        # YELLOW because some other sub-claim tripped a gate. The most
+        # expensive signal loses to the cheapest. Fix belongs with §7's
+        # rule cascade in Step 4 — recorded here as a bug, not a stub.
         if any(r.gate_failures for r in results):
             light, reason = "YELLOW", "at least one sub-claim failed a gate"
         elif any(r.verdict == "NOT_MET" for r in results):
