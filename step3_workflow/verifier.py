@@ -48,6 +48,14 @@ it derivable from §4.2 alone:
     SAQ A corpus. Comparison is strict — a document dated exactly on the
     boundary is still valid, matching "at least once every 12 months".
     Guarded by test_document_on_edge_of_window_passes.
+    as_of_date for real runs is 2026-08-16 — the date the ground truth was
+    labelled (review_date in ground_truth_template.csv, identical across all 38 rows).
+    Not a submission date and not today(): the corpus defects and the labels were both 
+    authored relative to that day, and any later reference point silently re-decides
+    labels the reviewer already made. At 2026-11-01 five labels would trip gate 3
+    instead of two, including SAQA-04's NOT_MET, and SAQA-23's semantic near-miss would
+    be closed by date before reaching the checker. The constant lives in config.py;
+    the value in test_verifier.py is unrelated and must not be synced to it.
 
 Open: NEEDS_HUMAN vs NOT_MET calibration (Step 2 findings,
 thin_path_findings.md item 2). The labelling policy separates "zero

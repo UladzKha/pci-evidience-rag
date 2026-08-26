@@ -23,6 +23,7 @@ Not yet wired in (comes with later steps, not this skeleton):
 """
 
 from __future__ import annotations
+from datetime import date
 
 from llama_index.core.workflow import Context, StopEvent, Workflow, step
 
@@ -80,6 +81,7 @@ class PCIEvidenceWorkflow(Workflow):
     # since an empty dict would mean "no chunk exists" and would reject
     # every citation silently.
     chunk_meta: dict[str, dict] | None = None
+    as_of_date: date | None = None
 
     @step
     async def ingest_and_decompose(
@@ -130,6 +132,15 @@ class PCIEvidenceWorkflow(Workflow):
     async def verify(
         self, ctx: Context, ev: SubClaimVerifyEvent
     ) -> SubClaimConfidenceEvent:
+        if self.as_of_date is None:
+            raise RuntimeError(
+                "as_of_date not set; assign before running "
+                "(wf.as_of_date = config.AS_OF_DATE). Not defaulted to "
+                "date.today() on purpose — gate #3 would become a function "
+                "of the system clock and the same corpus would give "
+                "different verdicts in different months (§3)."
+            )
+        
         if self.chunk_meta is None:
             raise RuntimeError(
                 "chunk_meta not set; build it with "
@@ -143,7 +154,7 @@ class PCIEvidenceWorkflow(Workflow):
         # verify_gates() is unimplemented by design — see verifier.py.
         # This step is otherwise fully wired: once the gates exist, this
         # line is the only thing that starts producing real output.
-        final_verdict, gate_failures = verify_gates(ev, self.chunk_meta)
+        final_verdict, gate_failures = verify_gates(ev, self.chunk_meta, as_of_date=self.as_of_date)
         return SubClaimConfidenceEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,

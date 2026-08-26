@@ -17,9 +17,9 @@ from __future__ import annotations
 import asyncio
 
 from step3_workflow import stubs
+from step3_workflow.config import AS_OF_DATE
 from step3_workflow.events import SAQAQuestionStart
 from step3_workflow.workflow import PCIEvidenceWorkflow
-
 
 async def main() -> None:
     wf = PCIEvidenceWorkflow(timeout=30, verbose=True)
@@ -28,6 +28,7 @@ async def main() -> None:
     # matching chunk metadata or it refuses to run — hand it the stub pool's.
     # Real runs use retrieval.build_chunk_metadata(nodes) instead.
     wf.chunk_meta = stubs.FAKE_CHUNK_META
+    wf.as_of_date = AS_OF_DATE
     try:
         result = await wf.run(
             start_event=SAQAQuestionStart(
