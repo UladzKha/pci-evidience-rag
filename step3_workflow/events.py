@@ -64,6 +64,11 @@ class SubClaimConfidenceEvent(Event):
 
     question_id: str
     sub_claim: SubClaim
+    # The checker's own verdict, before any gate ran. Carried alongside the
+    # gated one so the override stays visible: raw_verdict != verdict means
+    # a gate fired. Required, no default — a missing pre-gate verdict is a
+    # wiring bug and should fail at construction, not read as "same as".
+    raw_verdict: Verdict
     verdict: Verdict  # post-gate; may be downgraded from raw_verdict
     cited_chunk_ids: list[str]
     gate_failures: list[str]  # empty list = no gate fired
@@ -74,6 +79,9 @@ class SubClaimResultEvent(Event):
 
     question_id: str
     sub_claim: SubClaim
+    # See SubClaimConfidenceEvent: checker's pre-gate verdict, required,
+    # and raw_verdict != verdict means a gate fired.
+    raw_verdict: Verdict
     verdict: Verdict
     cited_chunk_ids: list[str]
     gate_failures: list[str]

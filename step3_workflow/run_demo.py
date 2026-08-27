@@ -135,8 +135,11 @@ def _report(result, checker) -> None:
     print("\n=== RESULT ===")
     print(f"question:      {result.question_id}")
     print(f"traffic light: {result.traffic_light} — {result.traffic_light_reason}")
-    for r in result.sub_claim_results:
-        print(f"\n  {r.sub_claim.sub_claim_id}: {r.verdict}")
+    for r in sorted(result.sub_claim_results, key=lambda r: r.sub_claim.sub_claim_id):
+        # Only when a gate changed it — printing "(checker said MET)" on
+        # every ungated line would be noise.
+        origin = f" (checker said {r.raw_verdict})" if r.raw_verdict != r.verdict else ""
+        print(f"\n  {r.sub_claim.sub_claim_id}: {r.verdict}{origin}")
         print(f"    claim:    {r.sub_claim.text}")
         print(f"    cited:    {r.cited_chunk_ids or '(none)'}")
         print(f"    coverage: {r.coverage}")

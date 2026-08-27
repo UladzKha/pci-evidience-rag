@@ -72,12 +72,18 @@ class PCIEvidenceWorkflow(Workflow):
     # mean "no chunk exists" and would reject every citation silently.
     chunk_meta: dict[str, dict] | None = None
     as_of_date: date | None = None
+    sub_claims_override: dict[str, list] | None = None
 
     @step
     async def ingest_and_decompose(
         self, ctx: Context, ev: SAQAQuestionStart
     ) -> SubClaimRetrieveEvent:
-        sub_claims = decompose_question(ev.question_id, ev.question_text)
+        if self.sub_claims_override is not None:
+            # KeyError on purpose: a question with no labelled sub-claims
+            # is a mismatch between the CSV and the run, not a case to skip.
+            sub_claims = self.sub_claims_override[ev.question_id]
+        else:
+            sub_claims = decompose_question(ev.question_id, ev.question_text)
         await ctx.store.set(f"{ev.question_id}:num_subclaims", len(sub_claims))
         for sc in sub_claims:
             ctx.send_event(
@@ -169,6 +175,7 @@ class PCIEvidenceWorkflow(Workflow):
         return SubClaimConfidenceEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
+            raw_verdict=ev.raw_verdict,
             verdict=final_verdict,
             cited_chunk_ids=ev.cited_chunk_ids,
             gate_failures=gate_failures,
@@ -183,6 +190,7 @@ class PCIEvidenceWorkflow(Workflow):
         return SubClaimResultEvent(
             question_id=ev.question_id,
             sub_claim=ev.sub_claim,
+            raw_verdict=ev.raw_verdict,
             verdict=ev.verdict,
             cited_chunk_ids=ev.cited_chunk_ids,
             gate_failures=ev.gate_failures,

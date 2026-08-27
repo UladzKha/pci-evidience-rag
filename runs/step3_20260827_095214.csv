@@ -1,0 +1,6 @@
+question_id,sub_claim_id,expected_verdict,raw_verdict,predicted_verdict,downgraded,match,expected_docs,cited_docs,gate_failures,traffic_light
+SAQA-01,SAQA-01-reviewed-annually,MET,MET,MET,False,True,GOV-2026-004;SEC-POL-001,SEC-POL-001,,GREEN
+SAQA-01,SAQA-01-policy-exists,MET,MET,MET,False,True,SEC-POL-001,SEC-POL-001,,GREEN
+SAQA-01,SAQA-01-documented,MET,MET,MET,False,True,SEC-POL-001,GOV-2026-004;SEC-POL-001,,GREEN
+SAQA-01,SAQA-01-owner-assigned,MET,MET,MET,False,True,SEC-POL-001,SEC-POL-001,,GREEN
+SAQA-02,SAQA-02-no-cardholder-data-storage,MET,MET,MET,False,True,HOSTING-AGREEMENT-2025;VEND-AOC-014,HOSTING-AGREEMENT-2025;SEC-POL-001;VEND-AOC-014,,GREEN
